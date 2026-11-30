@@ -16,38 +16,46 @@ coin_values = {
 }
 
 users = {
-    "name": '',
-    "correct_totals": '', 
-    "close_totals": '',
+    "name": '', 
+    "accuracy_rate": '',
+    "correct_totals": '',
     "wrong_totals": '',
     "total_value": '',
     "most_recent": ''
 }
 
 
-file = open('system-file.txt')
-count = count + 1
-line = file.readline()
-line = line.strip().split(',') 
-length = len(line)
+file = open('system-file.txt', 'r')
+if len(file.readline()) > 0:
+    count = count + 1
+    line = file.readline()
+    line = line.replace("{", "")
+    line = line.replace("}", "")
+    line = line.replace(":", "")
+    line = line.replace("'", "")
+    line = line.strip().split(',') 
+    length = len(line)
+    for i in range(6):
+        if i == 0:
+            users["name"] = line[i].replace("name ", "")
+        elif i == 1:
+            users["accuracy_rate"] = line[i].replace("accuracy_rate ", "")
+        elif i == 2:
+            users['correct_totals'] = line[i].replace("correct_totals ", "")
+        elif i == 3:
+            users['wrong_totals'] = line[i].replace("wrong_totals ", "")
+        elif i == 4:
+            users["total_value"] = line[i].replace("total_value ", "")
+        elif i  == 5:
+            users["most_recent"] = line[i].replace("most_recent ", "")
+        else:
+            print("Else issues umm")
 
-for i in range(6):
-    if i == 0:
-        users["name"] = line[i]
-    elif i == 1:
-        users['correct_totals'] = line[i]
-    elif i == 2:
-        users['close_totals'] = line[i]
-    elif i == 3:
-        users['wrong_totals'] = line[i]
-    elif i == 4:
-        users["total_value"] = line[i]
-    elif i  == 5:
-        users["most_recent"] = line[i]
-    else:
-        print("Else issues umm")
+else:
+    print("New user system starting.")
+    length = len(file.readline())
 
-
+file.close()
 def coin_validation():
     coin_type = input("What money value was collected today? (5p, 10p, 20p, 50p, £1, £2): ")
     try:        
@@ -80,13 +88,40 @@ bag_weight = input(f"How much does the bag weigh? Expected weight is {coin_weigh
 bag_weight = int(bag_weight)
 coin_weight = int(coin_weight)
 coin_type = str(coin_type)
+if length > 0:
+    users["correct_totals"] = int(users["correct_totals"])
+    users["wrong_totals"]  = int(users["wrong_totals"])
+else:
+    users["wrong_totals"], users["correct_totals"] = 0,0
 
 if bag_weight > coin_weight:
     print(f"Bag is {bag_weight - coin_weight} grams heavier than expected. ")
-    print(f"Please remove {round((bag_weight - coin_weight) / (coin_values[coin_type][3]))} coins from the bag.")
+    coins_to_remove = round((bag_weight - coin_weight) / (coin_values[coin_type][3]))
+    print(f"Please remove {coins_to_remove} coins from the bag.")
+
 elif bag_weight < coin_weight:
     print(f"Bag is {coin_weight - bag_weight} grams lighter than expected. ")
-    print(f"Please add {abs(round((bag_weight - coin_weight) / (coin_values[coin_type][3])))} coins to the bag.")
+    coins_to_remove = abs(round((bag_weight - coin_weight) / (coin_values[coin_type][3])))
+    print(f"Please add {coins_to_remove} coins to the bag.")
 
 else:
     print("Bag is correct weight.")
+
+if coins_to_remove == 0:
+    users["correct_totals"] += 1
+else:
+    users["wrong_totals"] += 1
+
+if name == users["name"]:
+    file = open('system-file.txt', 'w')
+    users = str(users)
+    print(users)
+    file.write("\n" + users)
+    file.close
+else:
+    users["name"] = name
+    file = open('system-file.txt', 'w')
+    users = str(users)
+    print(users)
+    file.write("\n" + users)
+    file.close
