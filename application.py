@@ -2,25 +2,28 @@ import datetime
 import time
 count = 0
 
+STARTER_SCORE = 100
+
 accepted_values = [100, 200, 500, 1000, 2000, 5000, 1, 2]
 
 coin_values = {
-    "2": ["£2", "£20", "120", 12.00],
-    "1": ["£1", "£20", "175", 8.75],
-    "5000": ["50P", "£10", "160", 8],
-    "2000": ["20P", "£10", "250", 5],
-    "1000": ["10P", "£5", "325", 6.5],
-    "500": ["5P", "£5", "325", 3.25],
-    "200": ["2P", "£1", "356", 7.12],
-    "100": ["1P", "£1", "456", 3.56]
+    "2": ["£2", 20, "120", 12.00],
+    "1": ["£1", 20, "175", 8.75],
+    "5000": ["50P", 10, "160", 8],
+    "2000": ["20P", 10, "250", 5],
+    "1000": ["10P", 5, "325", 6.5],
+    "500": ["5P", 5, "325", 3.25],
+    "200": ["2P", 1, "356", 7.12],
+    "100": ["1P", 1, "456", 3.56]
 }
+
 
 users = {
     "name": '', 
     "accuracy_rate": '',
     "correct_totals": '',
     "wrong_totals": '',
-    "total_value": '',
+    "total_value": ' ',
     "most_recent": ''
 }
 
@@ -76,52 +79,72 @@ def coin_validation():
 
     return coin_type
 
+
+
 print("-" * 20)
 print("Coin Counting System")
 print("-" * 20)
+
+
 
 name = input("Enter name of user: ")
 coin_type = coin_validation()
 coin_weight = coin_values[str(coin_type)][2]
 bag_weight = input(f"How much does the bag weigh? Expected weight is {coin_weight} grams: ")
 
+
+
 bag_weight = int(bag_weight)
 coin_weight = int(coin_weight)
 coin_type = str(coin_type)
+
 if length > 0:
     users["correct_totals"] = int(users["correct_totals"])
     users["wrong_totals"]  = int(users["wrong_totals"])
+
 else:
-    users["wrong_totals"], users["correct_totals"] = 0,0
+    users["wrong_totals"], users["correct_totals"], users["accuracy_rate"] = 0,0, 100
+
+
+
 
 if bag_weight > coin_weight:
     print(f"Bag is {bag_weight - coin_weight} grams heavier than expected. ")
     coins_to_remove = round((bag_weight - coin_weight) / (coin_values[coin_type][3]))
     print(f"Please remove {coins_to_remove} coins from the bag.")
-
 elif bag_weight < coin_weight:
     print(f"Bag is {coin_weight - bag_weight} grams lighter than expected. ")
     coins_to_remove = abs(round((bag_weight - coin_weight) / (coin_values[coin_type][3])))
     print(f"Please add {coins_to_remove} coins to the bag.")
-
 else:
     print("Bag is correct weight.")
+    coins_to_remove = 0
+
+
 
 if coins_to_remove == 0:
     users["correct_totals"] += 1
+    if users["accuracy_rate"] > 100:
+        users["accuracy_rate"] += 10
 else:
     users["wrong_totals"] += 1
+    if users["accuracy_rate"] < 0:
+        users["accuracy_rate"] -= 10
+
 
 if name == users["name"]:
+    users["total_value"] += coin_values[coin_type][1]
     file = open('system-file.txt', 'w')
     users = str(users)
     print(users)
-    file.write("\n" + users)
-    file.close
+    file.write(users + "\n")
+    file.close()
 else:
+    users["total_value"] = 0
     users["name"] = name
+    users["total_value"] = coin_values[coin_type][1]
     file = open('system-file.txt', 'w')
     users = str(users)
     print(users)
-    file.write("\n" + users)
-    file.close
+    file.write(users + "\n")
+    file.close()
