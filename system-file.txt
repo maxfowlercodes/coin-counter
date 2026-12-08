@@ -1,2 +1,1 @@
-
-{'name': 'solomon', 'accuracy_rate': ' ', 'correct_totals': 0, 'wrong_totals': 2, 'total_value': ' ', 'most_recent': ' most_recent'}
+, Max, 100, 0, 0, 5, 

@@ -1,6 +1,12 @@
 import datetime
 import time
 count = 0
+data = ""
+length_of_file = 0
+bag_weight = 0
+coin_weight = 0
+name = ""
+coin_type = ""
 
 STARTER_SCORE = 100
 
@@ -17,7 +23,6 @@ coin_values = {
     "100": ["1P", 1, "456", 3.56]
 }
 
-
 users = {
     "name": '', 
     "accuracy_rate": '',
@@ -27,38 +32,38 @@ users = {
     "most_recent": ''
 }
 
+def file_open():
+    file = open('system-file.txt', 'r')
+    length_of_file = len(file.read())
+    print(length_of_file)
+    if length_of_file > 0:
+        count = count + 1
+        line = file.readline()
+        line = line.split(',') 
+        length = len(line)
+        print(line)
+        for i in range(6):
+            if i + 1 == 0:
+                users["name"] = line[i].replace(" ", "")
+            elif i + 1== 1:
+                users["accuracy_rate"] = line[i].replace(" ", "")
+            elif i  + 1 == 2:
+                users['correct_totals'] = line[i].replace(" ", "")
+            elif i + 1 == 3:
+                users['wrong_totals'] = line[i].replace(" ", "")
+            elif i + 1 == 4:
+                users["total_value"] = line[i].replace(" ", "")
+            elif i + 1 == 5:
+                users["most_recent"] = line[i].replace(" ", "")
+            else:
+                print("Else issues umm")
 
-file = open('system-file.txt', 'r')
-if len(file.readline()) > 0:
-    count = count + 1
-    line = file.readline()
-    line = line.replace("{", "")
-    line = line.replace("}", "")
-    line = line.replace(":", "")
-    line = line.replace("'", "")
-    line = line.strip().split(',') 
-    length = len(line)
-    for i in range(6):
-        if i == 0:
-            users["name"] = line[i].replace("name ", "")
-        elif i == 1:
-            users["accuracy_rate"] = line[i].replace("accuracy_rate ", "")
-        elif i == 2:
-            users['correct_totals'] = line[i].replace("correct_totals ", "")
-        elif i == 3:
-            users['wrong_totals'] = line[i].replace("wrong_totals ", "")
-        elif i == 4:
-            users["total_value"] = line[i].replace("total_value ", "")
-        elif i  == 5:
-            users["most_recent"] = line[i].replace("most_recent ", "")
-        else:
-            print("Else issues umm")
+    else:
+        print("New user system starting.")
 
-else:
-    print("New user system starting.")
-    length = len(file.readline())
+    file.close()
 
-file.close()
+
 def coin_validation():
     coin_type = input("What money value was collected today? (5p, 10p, 20p, 50p, £1, £2): ")
     try:        
@@ -80,25 +85,28 @@ def coin_validation():
     return coin_type
 
 
+def start_system():
 
-print("-" * 20)
-print("Coin Counting System")
-print("-" * 20)
-
-
-
-name = input("Enter name of user: ")
-coin_type = coin_validation()
-coin_weight = coin_values[str(coin_type)][2]
-bag_weight = input(f"How much does the bag weigh? Expected weight is {coin_weight} grams: ")
+    print("-" * 20)
+    print("Coin Counting System")
+    print("-" * 20)
 
 
 
-bag_weight = int(bag_weight)
-coin_weight = int(coin_weight)
-coin_type = str(coin_type)
+    name = input("Enter name of user: ")
+    coin_type = coin_validation()
+    coin_weight = coin_values[str(coin_type)][2]
+    bag_weight = input(f"How much does the bag weigh? Expected weight is {coin_weight} grams: ")
 
-if length > 0:
+
+
+    bag_weight = int(bag_weight)
+    coin_weight = int(coin_weight)
+    coin_type = str(coin_type)
+
+    return bag_weight, coin_weight, coin_type, name
+
+if length_of_file > 0:
     users["correct_totals"] = int(users["correct_totals"])
     users["wrong_totals"]  = int(users["wrong_totals"])
 
@@ -134,17 +142,29 @@ else:
 
 if name == users["name"]:
     users["total_value"] += coin_values[coin_type][1]
-    file = open('system-file.txt', 'w')
-    users = str(users)
-    print(users)
-    file.write(users + "\n")
-    file.close()
 else:
     users["total_value"] = 0
     users["name"] = name
-    users["total_value"] = coin_values[coin_type][1]
+
+
+def save_to_file(users, coin_values, coin_type):
+    users["total_value"] += coin_values[coin_type][1]
+    data = data, users["name"]
+    data = data, users["accuracy_rate"]
+    data = data, users["correct_totals"]
+    data = data,  users["wrong_totals"]
+    data = data,  users["total_value"]
+    data = data,  users["most_recent"]
+
     file = open('system-file.txt', 'w')
-    users = str(users)
-    print(users)
-    file.write(users + "\n")
+    data = str(data)
+    data = data.replace("(", "")
+    data = data.replace(")", "")
+    dayt = data.replace("'", "")
+    file.write(data)
+    file.write("")
     file.close()
+
+
+
+bag_weight, coin_weight, coin_type, name = start_system()
