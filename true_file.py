@@ -14,10 +14,10 @@ coin_values = {
 
 users = {
     "name": '', 
-    "accuracy_rate": '',
-    "correct_totals": '',
-    "wrong_totals": '',
-    "total_value": '',
+    "accuracy_rate": 0,
+    "correct_totals": 0,
+    "wrong_totals": 0,
+    "total_value": 0,
     "most_recent": ''
 }
 
@@ -27,7 +27,6 @@ def file_open():
     print(length_of_file)
 
     if length_of_file > 0:
-        count = count + 1
         line = file.readline()
         line = line.split(',') 
         print(line)
@@ -83,14 +82,30 @@ def start_system():
     bag_weight = input(f"How much does the bag weigh? Expected weight is {coin_weight} grams: ")
 
 
+    if bag_weight > coin_weight:
+        print(f"Bag is {bag_weight - coin_weight} grams heavier than expected. ")
+        coins_to_remove = round((bag_weight - coin_weight) / (coin_values[coin_type][3]))
+        print(f"Please remove {coins_to_remove} coins from the bag.")
+    elif bag_weight < coin_weight:
+        print(f"Bag is {coin_weight - bag_weight} grams lighter than expected. ")
+        coins_to_remove = abs(round((bag_weight - coin_weight) / (coin_values[coin_type][3])))
+        bag_weight = int(bag_weight)
+        coin_weight = int(coin_weight)
+        coin_type = str(coin_type)
+    else:
+        print("Bag is correct weight.")
+        coins_to_remove = 0
 
-    bag_weight = int(bag_weight)
-    coin_weight = int(coin_weight)
-    coin_type = str(coin_type)
-
+    if coins_to_remove == 0:
+        users["correct_totals"] += 1
+    if users["accuracy_rate"] > 100:
+        users["accuracy_rate"] += 10
+    else:
+        users["wrong_totals"] += 1
+    if users["accuracy_rate"] < 0:
+        users["accuracy_rate"] -= 10
 
     return bag_weight, coin_weight, coin_type, name
-
 
 
 def save_to_file(users, coin_values, coin_type, data):
@@ -113,5 +128,5 @@ def save_to_file(users, coin_values, coin_type, data):
 
 file_open()
 bag_weight, coin_weight, coin_type, name = start_system()
-users["total_value"] += int(coin_values[coin_type][1])
+users["total_value"] += int(coin_values[str(coin_type)][1])
 save_to_file(users, coin_values, coin_type, data)
